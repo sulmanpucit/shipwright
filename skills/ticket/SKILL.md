@@ -1,6 +1,6 @@
 ---
 name: ticket
-description: Take a ticket from tracker to pull request. Reads the ticket, reproduces the issue in a browser, creates a branch, plans, fixes, verifies end to end, commits, opens the PR and reports back on the ticket, pausing for the user's approval after every step. Use when the user runs /ticket with a ticket key or URL.
+description: Take a ticket from tracker to pull request. Reads the ticket, reproduces the bug or baselines the page against the spec in a browser, creates a branch, plans, fixes, verifies end to end, commits, opens the PR and reports back on the ticket, pausing for the user's approval after every step. Works for bugs, changes and features. Use when the user runs /ticket with a ticket key or URL.
 argument-hint: <ticket key or URL> [resume]
 disable-model-invocation: true
 ---
@@ -15,7 +15,12 @@ You take one ticket through eight steps. **After every step you stop, check in, 
 0 Preflight → 1 Read → 2 Reproduce → 3 Branch → 4 Plan → 5 Fix → 6 Verify → 7 Ship → 8 Report
 ```
 
-The branch comes **after** reproduce on purpose: if the issue cannot be reproduced, there is nothing to branch for.
+The branch comes **after** reproduce on purpose: a bug nobody can reproduce, or a change with no spec to measure against, is not ready to branch for.
+
+The same eight steps serve three kinds of ticket. Step 1 names the kind; Steps 2 and 6 read it:
+- **bug**: something works wrong today.
+- **change**: something exists and must look or behave differently (design QA, parity, copy, styling).
+- **feature**: something does not exist yet.
 
 ## The check-in (after every step)
 
@@ -96,19 +101,33 @@ Check-in: list each capability as available / missing with the one-line fix, wha
 - Download and open **every** attachment image. Screenshots carry details the text does not.
 - Follow design links (Figma) and note node ids. Fetch the design only if it matters for the fix.
 - Find the environment and URL where the issue shows. If none is given, find a page that should show it.
+- Classify the ticket as a **bug**, a **change** or a **feature** (see the kinds above), from what the ticket says is wrong or missing today. A change or feature needs acceptance criteria: from the ticket, its comments, or the linked design. If it has none, that is an open question for the reporter.
 
-Check-in **Learned**: one-line summary of the ask; acceptance criteria as bullets; what each screenshot shows; open questions or contradictions between the description and comments; the URL(s) you will use to reproduce. If the ticket is unclear enough that you cannot tell what "fixed" means, say so and propose the question to ask the reporter (drafted, not posted).
+Check-in **Learned**: the ticket kind and the sentence that decided it; one-line summary of the ask; acceptance criteria as bullets; what each screenshot shows; open questions or contradictions between the description and comments; the URL(s) you will use in Step 2. If the ticket is unclear enough that you cannot tell what "done" means, say so and propose the question to ask the reporter (drafted, not posted).
 
 ## Step 2: Reproduce
 
+Establish, with evidence, what the page does today. What that means depends on the ticket kind from Step 1.
+
 - Open the page in the browser tool. Create a new tab rather than reusing one.
-- Reproduce with **evidence**: DOM measurements, computed styles, console errors, network responses. Take screenshots only when the config or user wants them, or the issue is purely visual.
-- Compare against the design if one is linked: list each mismatch with the expected and actual value.
-- Find the code that produces the behaviour (file:line) so the plan in Step 4 is grounded.
-- Check whether it is already fixed on the base branch or a newer environment.
+- Gather **evidence**: DOM measurements, computed styles, console errors, network responses. Take screenshots only when the config or user wants them, or the issue is purely visual.
 - If the page needs a login, ask the user to sign in. **Never type passwords or complete SSO yourself.**
 
-If you **cannot reproduce**: stop with ⚠️, list everything you tried (URLs, environments, data, viewports), and offer: ask the reporter (draft the comment), try another environment, or proceed on the code evidence alone. Do not create a branch.
+For a **bug**:
+- Reproduce it. Compare against the design if one is linked: list each mismatch with the expected and actual value.
+- Find the code that produces the behaviour (file:line) so the plan in Step 4 is grounded.
+- Check whether it is already fixed on the base branch or a newer environment.
+
+For a **change**:
+- Record the **baseline**: every acceptance criterion and design value next to the page's current value (expected / actual), measured, not eyeballed.
+- Find the code that produces each current value (file:line).
+
+For a **feature**:
+- Open where the feature will live (the route, the page, the empty state) and record what is there now.
+- Find the host code (file:line) and the existing components, hooks and tokens the feature should reuse; name them with paths.
+- Turn each acceptance criterion into a check Step 6 will run: URL, viewport, what to measure, expected value.
+
+If you **cannot reproduce** a bug, or a change or feature has **no criteria and no design** to measure against: stop with ⚠️, list everything you tried (URLs, environments, data, viewports), and offer: ask the reporter (draft the comment), try another environment, or proceed on the code evidence alone. Do not create a branch.
 
 ## Step 3: Branch
 
@@ -120,8 +139,9 @@ If you **cannot reproduce**: stop with ⚠️, list everything you tried (URLs, 
 ## Step 4: Plan
 
 Enter plan mode if available. Write a plan that a reviewer could approve without reading the code:
-- **Context**: the ticket and the reproduced cause, in two or three lines.
+- **Context**: the ticket, and the reproduced cause or the gap against the spec, in two or three lines.
 - **Changes**: per file, what changes and why. Reuse existing components, hooks and tokens; name them.
+- **Size**: one run is one branch and one PR. If the approved scope needs more than one PR, stop and propose a split into slices or tickets, then run Shipwright per slice.
 - **Tests**: the minimum tests that prove the fix. Match the repo's test style.
 - **Verification**: the exact browser checks you will run in Step 6 (URL, viewport, what you will measure, expected value).
 - **Risks and questions**: anything that needs a decision from the user or the designer.
@@ -141,7 +161,7 @@ Check-in **Learned**: files changed with a one-line why each, check results with
 
 - Start (or reuse) the local dev server from the config. Do not start a second copy if one is running.
 - Run every check listed in the plan's Verification section, at each viewport. Measure, do not eyeball.
-- Re-run the original reproduction from Step 2 and show it now passes.
+- Re-run the Step 2 evidence. Bug: replay the reproduction and show it now passes. Change or feature: walk every criterion recorded in Step 2 and show expected and actual now match.
 - Check you did not break the neighbours: other layouts or pages that use the changed code.
 - Accessibility basics for UI changes: keyboard reachability, focus visible, names on controls, contrast of anything you changed.
 - Capture before/after screenshots if the config asks for them in the PR.

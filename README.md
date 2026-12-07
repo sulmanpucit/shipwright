@@ -8,7 +8,7 @@
 <h3 align="center">Hand it a ticket. Get back a verified pull request.</h3>
 
 <p align="center">
-  <em>It reproduces the bug in a real browser, fixes it, proves the fix, and opens the PR.<br>
+  <em>It opens the page in a real browser, proves the bug or the gap against the design, fixes it, proves the fix, and opens the PR.<br>
   You approve every step. It never moves on without you. And it learns how your team ships.</em>
 </p>
 
@@ -119,11 +119,11 @@ Restart Claude Code, open your repo, then:
 |:-:|---|---|
 | **0** | **Preflight** | Finds your connected tools (tracker, browser, git host, Figma) and checks your working tree. Missing something? It tells you the one-line fix. No config yet? It runs the [setup wizard](#set-up-your-repo-in-a-minute) first. |
 | **1** | **Read** | Reads the ticket and **every** comment, oldest to newest, because the last one usually changed the scope. Opens **every** screenshot and follows design links. |
-| **2** | **Reproduce** | Opens the page in a real browser and **proves** the bug with measurements, computed styles, console and network evidence. Compares against the design. Finds the code. |
-| **3** | **Branch** | Cuts your branch from the right base. **Only after reproducing:** if the bug can't be reproduced, it stops and shows you everything it tried. |
+| **2** | **Reproduce** | Opens the page in a real browser and **proves** the bug, or records the baseline against the spec, with measurements, computed styles, console and network evidence. Compares against the design. Finds the code. |
+| **3** | **Branch** | Cuts your branch from the right base. **Only after reproducing:** if there is nothing to reproduce or measure against, it stops and shows you everything it tried. |
 | **4** | **Plan** | Plan mode: the cause, each file to change and why, the tests, and the **exact browser checks** that will prove the fix. |
 | **5** | **Fix** | Makes only the approved changes in your repo's style. Runs type-check, lint and tests, and separates failures it caused from ones already on the base branch. |
-| **6** | **Verify** | Starts your dev server, replays the original reproduction, runs every planned check at every viewport, and looks for collateral damage. Shows a pass/fail table. |
+| **6** | **Verify** | Starts your dev server, replays the Step 2 evidence (the reproduction, or every acceptance criterion), runs every planned check at every viewport, and looks for collateral damage. Shows a pass/fail table. |
 | **7** | **Ship** | Commit, push, PR, using your template and conventions. You see the **exact text** before anything leaves your machine. |
 | **8** | **Report** | Drafts the ticket comment for QA: what changed, PR link, how to test. Posted only after you've read it. |
 
@@ -288,7 +288,7 @@ The workflow is language- and framework-agnostic. The setup wizard writes your c
 <summary><strong>What if the bug can't be reproduced?</strong></summary>
 <br>
 
-It stops at Step 2 and lists every URL, environment, data set and viewport it tried. Then it offers options: draft a question for the reporter, try another environment, or go ahead based on what the code shows. No branch is created for a bug nobody has seen.
+It stops at Step 2 and lists every URL, environment, data set and viewport it tried. Then it offers options: draft a question for the reporter, try another environment, or go ahead based on what the code shows. No branch is created for a bug nobody has seen. A change or feature with no acceptance criteria and no design stops the same way, with the question for the reporter already drafted.
 
 </details>
 
@@ -304,7 +304,15 @@ Not yet, and that's deliberate. Each check-in is a few lines, so "go" takes seco
 <summary><strong>Is it only for bugs?</strong></summary>
 <br>
 
-No. Small features and design QA tickets run the same way. "Reproduce" becomes "show the current state against the spec", and "verify" proves the page now matches it.
+No. Step 1 names the ticket as one of three kinds, and the same eight steps serve all of them:
+
+| Kind | Step 2, Reproduce | Step 6, Verify |
+|---|---|---|
+| **Bug**: something works wrong today | Reproduces it with evidence and finds the code | Replays the reproduction and shows it passes |
+| **Change**: something exists and must look or behave differently (design QA, parity, copy) | Records the baseline: each criterion or design value next to the page's current value | Walks every criterion and shows expected and actual now match |
+| **Feature**: something does not exist yet | Opens where it will live, records what is there, names the components and hooks to reuse, turns each criterion into a check | Runs every check from Step 2 |
+
+The size limit is one branch and one PR per run. If the plan in Step 4 needs more than that, Shipwright proposes a split and runs one slice at a time.
 
 </details>
 
@@ -338,6 +346,7 @@ Claude Code can do every step. Shipwright makes it do **all** of them, **in orde
 - [x] Resume across sessions
 - [x] Setup wizard that detects your repo's conventions
 - [x] Learns Step rules from your feedback, for the team or just you
+- [x] Bugs, changes and features through the same eight steps
 - [ ] Optional auto-approve for local-only steps
 - [ ] Batch triage: walk a sprint's tickets and reproduce each
 - [ ] Hand a run over to a teammate

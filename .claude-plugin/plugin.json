@@ -1,7 +1,7 @@
 {
   "name": "shipwright",
-  "description": "Ticket to PR. Give it a ticket key; it reads the ticket, reproduces the issue in a browser, branches, plans, fixes, verifies end to end and opens the PR, pausing for your approval after every step.",
-  "version": "0.3.0",
+  "description": "Ticket to PR. Give it a ticket key; it reads the ticket, reproduces the bug or baselines the page against the spec in a browser, branches, plans, fixes, verifies end to end and opens the PR, pausing for your approval after every step.",
+  "version": "0.4.0",
   "author": {
     "name": "sulmanpucit",
     "url": "https://github.com/sulmanpucit"
