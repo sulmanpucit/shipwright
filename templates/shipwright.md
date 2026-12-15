@@ -48,6 +48,13 @@ Everything here overrides the plugin defaults. Delete what you do not need.
 - Style: short; what changed, PR link, how to test, what QA cannot test locally
 - Status transition: never | propose
 
+## Auto mode
+<!-- Used only by unattended runs (/shipwright:ticket KEY --auto), e.g. from Shipyard. -->
+- Browser: Playwright (headless; the orchestrator supplies saved logins)
+- maxFiles: 10 (skip when the plan touches this many files or more)
+- Screenshots: before/after at every viewport for UI tickets
+- Screenshot upload: GitHub PR comment box via the browser (never submit that comment)
+
 ## House rules
 <!-- Anything a new teammate would get wrong. Examples: -->
 - Never run `prettier --write` on ts/tsx; use eslint --fix.
